@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawSchedule — Dog Training CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1117;--surface:#181a20;--surface2:#1e2028;--surface3:#252730;--border:#2a2d38;--border-light:#353845;--text:#e8e9ed;--text-dim:#8b8f9e;--text-muted:#5c5f6e;--accent:#6c5ce7;--accent-light:#a29bfe;--accent-bg:rgba(108,92,231,0.12);--green:#00b894;--green-bg:rgba(0,184,148,0.12);--red:#e17055;--red-bg:rgba(225,112,85,0.12);--yellow:#fdcb6e;--yellow-bg:rgba(253,203,110,0.12);--pink:#fd79a8;--teal:#00cec9;--purple:#a29bfe;--radius:10px;--radius-sm:6px;--shadow:0 4px 24px rgba(0,0,0,0.3);--font:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;--font-display:'Syne',sans-serif}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;overflow-x:hidden}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s ease}
+.sidebar-brand{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--accent-light);margin-bottom:8px;letter-spacing:-.5px}
+.sidebar-brand span{display:block;font-family:var(--font);font-size:11px;font-weight:400;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{margin-top:32px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius);color:var(--text-dim);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;border:none;background:none;text-align:left;width:100%;font-family:var(--font)}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent-light)}
+.nav-item svg{width:18px;height:18px;opacity:.7}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted)}
+.main{flex:1;margin-left:240px;padding:24px 32px;max-width:100%}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-title{font-family:var(--font-display);font-size:26px;font-weight:700}
+.hamburger{display:none;position:fixed;top:16px;left:16px;z-index:200;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 10px;cursor:pointer;font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface3);border-color:var(--border-light)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#5a4bd6}
+.btn-danger{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.stat-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-value{font-family:var(--font-display);font-size:32px;font-weight:700}
+.stat-card.accent .stat-value{color:var(--accent-light)}
+.stat-card.green .stat-value{color:var(--green)}
+.stat-card.yellow .stat-value{color:var(--yellow)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+thead th{text-align:left;padding:10px 12px;background:var(--surface2);color:var(--text-dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+thead th:first-child{border-radius:var(--radius-sm) 0 0 0}
+thead th:last-child{border-radius:0 var(--radius-sm) 0 0}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+tbody tr:hover td{background:var(--surface2)}
+.table-wrapper{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;width:280px;max-width:100%}
+.search-bar input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--font)}
+.search-bar input::placeholder{color:var(--text-muted)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:520px;max-width:100%;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal h2{font-family:var(--font-display);font-size:20px;margin-bottom:20px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.trainer-tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px;width:fit-content}
+.trainer-tab{padding:8px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-dim);font-family:var(--font);transition:all .15s}
+.trainer-tab:hover{color:var(--text);background:var(--surface2)}
+.trainer-tab.active{background:var(--accent);color:#fff}
+.schedule-grid{display:grid;grid-template-columns:64px repeat(7,1fr);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.grid-header{background:var(--surface2);padding:10px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.grid-time{padding:6px 8px;text-align:right;font-size:11px;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:flex-end}
+.grid-cell{padding:4px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);min-height:40px;cursor:pointer;transition:background .1s;position:relative}
+.grid-cell:hover{background:var(--surface2)}
+.booking-chip{background:var(--accent-bg);border-left:3px solid var(--accent);padding:4px 8px;border-radius:3px;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);cursor:pointer;transition:all .15s}
+.booking-chip:hover{filter:brightness(1.2)}
+.booking-chip[data-status="AGGRESSION"]{background:rgba(231,76,60,.15);border-color:#e74c3c}
+.booking-chip[data-status="OFFERED_SPOT"]{background:rgba(241,196,15,.15);border-color:#f1c40f;color:#f1c40f}
+.booking-chip[data-status="DO_NOT_REFILL"]{background:rgba(0,206,201,.15);border-color:#00cec9}
+.booking-chip[data-status="ALTERNATING_WEEKS"]{background:rgba(0,184,148,.15);border-color:#00b894}
+.booking-chip[data-status="PRICE_60"]{background:rgba(99,110,114,.2);border-color:#636e72}
+.booking-chip[data-status="PRICE_70"]{background:rgba(253,121,168,.15);border-color:#fd79a8}
+.booking-chip[data-status="SCHEDULING"]{background:rgba(85,239,196,.15);border-color:#55efc4}
+.booking-chip[data-status="CLUB"]{background:rgba(162,155,254,.15);border-color:#a29bfe}
+.booking-chip[data-status="GROUP"]{background:rgba(214,48,49,.15);border-color:#d63031}
+.context-menu{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px;min-width:180px;box-shadow:var(--shadow);z-index:600}
+.context-item{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;border-radius:var(--radius-sm);border:none;background:none;width:100%;text-align:left;font-family:var(--font)}
+.context-item:hover{background:var(--surface2)}
+.context-item.danger{color:var(--red)}
+.context-divider{height:1px;background:var(--border);margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-dim)}
+.legend-dot{width:10px;height:10px;border-radius:2px}
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0}
+.activity-time{font-size:11px;color:var(--text-muted);margin-top:2px}
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:700;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;font-size:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;animation:slideIn .2s ease;max-width:360px}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.badge{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state h3{font-family:var(--font-display);font-size:18px;color:var(--text-dim);margin-bottom:8px}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.hamburger{display:block}.main{margin-left:0;padding:16px;padding-top:56px}.schedule-grid{font-size:10px;grid-template-columns:44px repeat(7,1fr)}.grid-header{padding:6px 2px;font-size:10px}.booking-chip{font-size:9px;padding:2px 4px}.form-row{grid-template-columns:1fr}.page-header{flex-direction:column;align-items:flex-start}.search-bar{width:100%}.stats-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.6/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useCallback,useRef}=React;
+const API='/api';
+let authToken=localStorage.getItem('paw_token')||'';
+
+async function api(path,opts={}){
+  const res=await fetch(API+path,{...opts,headers:{'Content-Type':'application/json','X-Auth-Token':authToken,...opts.headers},body:opts.body?JSON.stringify(opts.body):undefined});
+  if(!res.ok){const e=await res.json().catch(()=>({error:'Failed'}));throw new Error(e.error||'Failed')}
+  return res.json();
+}
+
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const HOURS=Array.from({length:12},(_,i)=>i+9);
+const STATUSES=[
+  {key:'NORMAL',label:'Normal',color:'#6c5ce7'},
+  {key:'AGGRESSION',label:'Aggression',color:'#e74c3c'},
+  {key:'OFFERED_SPOT',label:'Offered Spot',color:'#f1c40f'},
+  {key:'DO_NOT_REFILL',label:'Do Not Refill',color:'#00cec9'},
+  {key:'ALTERNATING_WEEKS',label:'Alternating Weeks',color:'#00b894'},
+  {key:'PRICE_60',label:'$60 Rate',color:'#636e72'},
+  {key:'PRICE_70',label:'$70 Rate',color:'#fd79a8'},
+  {key:'SCHEDULING',label:'Scheduling',color:'#55efc4'},
+  {key:'CLUB',label:'Club',color:'#a29bfe'},
+  {key:'GROUP',label:'Group',color:'#d63031'},
+];
+
+function fmt(h){if(h===12)return'12 PM';return h>12?`${h-12} PM`:`${h} AM`}
+
+function ToastContainer({toasts,onRemove}){
+  return(<div className="toast-container">{toasts.map(t=>(
+    <div key={t.id} className={`toast ${t.type}`} onClick={()=>onRemove(t.id)}>
+      {t.type==='success'?'✓':t.type==='error'?'✕':'ℹ'} {t.message}
+    </div>))}</div>);
+}
+
+// ── SCHEDULE PAGE ────────────────────────────────
+function SchedulePage({trainers,addToast}){
+  const[sel,setSel]=useState(null);
+  const[bookings,setBookings]=useState([]);
+  const[ctx,setCtx]=useState(null);
+  const[modal,setModal]=useState(null);
+
+  useEffect(()=>{if(trainers.length&&!sel)setSel(trainers[0])},[trainers]);
+
+  const load=useCallback(async()=>{
+    if(!sel)return;
+    setBookings(await api(`/bookings?trainer_id=${sel.id}`));
+  },[sel]);
+  useEffect(()=>{load()},[load]);
+
+  const getB=(d,t)=>bookings.find(b=>b.day_of_week===d&&b.time_slot===t);
+
+  async function create(data){
+    try{await api('/bookings',{method:'POST',body:{...data,trainer_id:sel.id}});addToast('Booked!','success');load();setModal(null)}
+    catch(e){addToast(e.message,'error')}
+  }
+  async function del(id){
+    try{await api(`/bookings/${id}`,{method:'DELETE'});addToast('Cancelled','success');load();setCtx(null)}
+    catch(e){addToast(e.message,'error')}
+  }
+  async function upStatus(id,status){
+    try{await api(`/bookings/${id}`,{method:'PUT',body:{status}});addToast('Updated','success');load();setModal(null)}
+    catch(e){addToast(e.message,'error')}
+  }
+
+  return(<div>
+    <div className="page-header"><h1 className="page-title">Schedule</h1></div>
+    <div className="trainer-tabs">
+      {trainers.map(t=><button key={t.id} className={`trainer-tab ${sel?.id===t.id?'active':''}`} onClick={()=>setSel(t)}>{t.name}</button>)}
+    </div>
+    <div className="legend">
+      {STATUSES.map(s=><div key={s.key} className="legend-item"><div className="legend-dot" style={{background:s.color}}/>{s.label}</div>)}
+    </div>
+    <div className="schedule-grid">
+      <div className="grid-header"/>
+      {DAY_SHORT.map(d=><div key={d} className="grid-header">{d}</div>)}
+      {HOURS.map(hour=><React.Fragment key={hour}>
+        <div className="grid-time">{fmt(hour)}</div>
+        {Array.from({length:7},(_,day)=>{
+          const b=getB(day,hour);
+          return(<div key={`${day}-${hour}`} className="grid-cell"
+            onClick={()=>b?setModal({type:'edit',booking:b}):setModal({type:'new',day,time:hour})}
+            onContextMenu={e=>{e.preventDefault();if(b)setCtx({x:e.clientX,y:e.clientY,booking:b})}}>
+            {b&&<div className="booking-chip" data-status={b.status}>{b.client_name}</div>}
+          </div>);
+        })}
+      </React.Fragment>)}
+    </div>
+
+    {ctx&&<><div style={{position:'fixed',inset:0,zIndex:599}} onClick={()=>setCtx(null)}/>
+      <div className="context-menu" style={{left:ctx.x,top:ctx.y}}>
+        <button className="context-item" onClick={()=>{setModal({type:'edit',booking:ctx.booking});setCtx(null)}}>Edit Status</button>
+        <div className="context-divider"/>
+        <button className="context-item danger" onClick={()=>{if(confirm(`Cancel ${ctx.booking.client_name}?`))del(ctx.booking.id)}}>Cancel Booking</button>
+      </div></>}
+
+    {modal?.type==='new'&&<div className="modal-overlay" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>Book {DAYS[modal.day]} at {fmt(modal.time)}</h2>
+        <NewBookingForm day={modal.day} time={modal.time} onSave={create} onClose={()=>setModal(null)}/>
+      </div></div>}
+
+    {modal?.type==='edit'&&<div className="modal-overlay" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>{modal.booking.client_name}</h2>
+        <p style={{color:'var(--text-dim)',marginBottom:16,fontSize:13}}>
+          {DAYS[modal.booking.day_of_week]} at {fmt(modal.booking.time_slot)}
+        </p>
+        <EditStatusForm booking={modal.booking} onUpdate={upStatus} onDelete={del} onClose={()=>setModal(null)}/>
+      </div></div>}
+  </div>);
+}
+
+function NewBookingForm({day,time,onSave,onClose}){
+  const[n,setN]=useState('');const[s,setS]=useState('NORMAL');const[notes,setNotes]=useState('');
+  return(<><div className="form-group"><label>Client Name</label><input value={n} onChange={e=>setN(e.target.value)} autoFocus placeholder="Client name"/></div>
+    <div className="form-group"><label>Status</label><select value={s} onChange={e=>setS(e.target.value)}>{STATUSES.map(st=><option key={st.key} value={st.key}>{st.label}</option>)}</select></div>
+    <div className="form-group"><label>Notes</label><input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Optional"/></div>
+    <div className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button>
+    <button className="btn btn-primary" disabled={!n.trim()} onClick={()=>onSave({client_name:n.trim(),day_of_week:day,time_slot:time,status:s,notes})}>Book</button></div></>);
+}
+
+function EditStatusForm({booking,onUpdate,onDelete,onClose}){
+  const[s,setS]=useState(booking.status);
+  return(<><div className="form-group"><label>Status</label><select value={s} onChange={e=>setS(e.target.value)}>{STATUSES.map(st=><option key={st.key} value={st.key}>{st.label}</option>)}</select></div>
+    <div className="modal-actions">
+      <button className="btn btn-danger" onClick={()=>{if(confirm('Cancel this booking?')){onDelete(booking.id);onClose()}}}>Delete</button>
+      <div style={{flex:1}}/>
+      <button className="btn" onClick={onClose}>Close</button>
+      <button className="btn btn-primary" onClick={()=>onUpdate(booking.id,s)}>Save</button>
+    </div></>);
+}
+
+// ── CLIENTS PAGE ─────────────────────────────────
+function ClientsPage({addToast}){
+  const[clients,setClients]=useState([]);const[search,setSearch]=useState('');const[modal,setModal]=useState(null);
+  const load=async()=>setClients(await api(`/clients${search?`?search=${search}`:''}`));
+  useEffect(()=>{load()},[search]);
+
+  async function save(data,id){
+    try{
+      if(id){await api(`/clients/${id}`,{method:'PUT',body:data});addToast('Updated','success')}
+      else{await api('/clients',{method:'POST',body:data});addToast('Client added','success')}
+      load();setModal(null);
+    }catch(e){addToast(e.message,'error')}
+  }
+  async function del(id){
+    try{await api(`/clients/${id}`,{method:'DELETE'});addToast('Deleted','success');load()}catch(e){addToast(e.message,'error')}
+  }
+
+  return(<div>
+    <div className="page-header">
+      <h1 className="page-title">Clients</h1>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <div className="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{width:16,height:16,color:'var(--text-muted)'}}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input placeholder="Search clients..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <button className="btn btn-primary" onClick={()=>setModal({type:'new'})}>+ Add Client</button>
+      </div>
+    </div>
+    <div className="table-wrapper"><table><thead><tr>
+      <th>Name</th><th>Phone</th><th>Trainer</th><th>Breed</th><th>Training</th><th>Rate</th><th>Day/Time</th><th>Actions</th>
+    </tr></thead><tbody>
+      {clients.map(c=><tr key={c.id}>
+        <td style={{fontWeight:500}}>{c.name}</td><td>{c.phone||'—'}</td><td>{c.preferred_trainer||'—'}</td>
+        <td>{c.dog_breed||'—'}</td><td>{c.training_type||'—'}</td><td>{c.quoted_amount||'—'}</td>
+        <td>{c.scheduled_day?`${c.scheduled_day} ${c.scheduled_time||''}`.trim():'—'}</td>
+        <td><button className="btn btn-sm" onClick={()=>setModal({type:'edit',client:c})}>Edit</button>{' '}
+          <button className="btn btn-sm btn-danger" onClick={()=>{if(confirm(`Delete ${c.name}?`))del(c.id)}}>Del</button></td>
+      </tr>)}
+      {clients.length===0&&<tr><td colSpan={8} style={{textAlign:'center',padding:40,color:'var(--text-muted)'}}>No clients found</td></tr>}
+    </tbody></table></div>
+
+    {modal&&<div className="modal-overlay" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>{modal.type==='edit'?'Edit Client':'New Client'}</h2>
+        <ClientForm client={modal.client} onSave={save} onClose={()=>setModal(null)}/>
+      </div></div>}
+  </div>);
+}
+
+function ClientForm({client,onSave,onClose}){
+  const d=client||{};
+  const[f,setF]=useState({name:d.name||'',contact_method:d.contact_method||'',preferred_trainer:d.preferred_trainer||'',dog_breed:d.dog_breed||'',dog_age:d.dog_age||'',phone:d.phone||'',contact_date:d.contact_date||'',training_type:d.training_type||'',quoted_amount:d.quoted_amount||'',scheduled_day:d.scheduled_day||'',scheduled_time:d.scheduled_time||'',date_started:d.date_started||'',notes:d.notes||''});
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  return(<>
+    <div className="form-row">
+      <div className="form-group"><label>Name</label><input value={f.name} onChange={e=>up('name',e.target.value)} autoFocus/></div>
+      <div className="form-group"><label>Phone</label><input value={f.phone} onChange={e=>up('phone',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Preferred Trainer</label><select value={f.preferred_trainer} onChange={e=>up('preferred_trainer',e.target.value)}><option value="">—</option><option>Cody</option><option>Kate</option><option>Sarah</option></select></div>
+      <div className="form-group"><label>Contact Method</label><input value={f.contact_method} onChange={e=>up('contact_method',e.target.value)} placeholder="Text, BP, CP..."/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Dog Breed</label><input value={f.dog_breed} onChange={e=>up('dog_breed',e.target.value)}/></div>
+      <div className="form-group"><label>Dog Age</label><input value={f.dog_age} onChange={e=>up('dog_age',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Training Type</label><input value={f.training_type} onChange={e=>up('training_type',e.target.value)} placeholder="Obedience, Service Dog..."/></div>
+      <div className="form-group"><label>Quoted Amount</label><input value={f.quoted_amount} onChange={e=>up('quoted_amount',e.target.value)} placeholder="$60, $70..."/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Scheduled Day</label><input value={f.scheduled_day} onChange={e=>up('scheduled_day',e.target.value)}/></div>
+      <div className="form-group"><label>Scheduled Time</label><input value={f.scheduled_time} onChange={e=>up('scheduled_time',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Contact Date</label><input type="date" value={f.contact_date} onChange={e=>up('contact_date',e.target.value)}/></div>
+      <div className="form-group"><label>Date Started</label><input type="date" value={f.date_started} onChange={e=>up('date_started',e.target.value)}/></div>
+    </div>
+    <div className="form-group"><label>Notes</label><textarea value={f.notes} onChange={e=>up('notes',e.target.value)} rows={2}/></div>
+    <div className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button>
+      <button className="btn btn-primary" disabled={!f.name.trim()} onClick={()=>onSave(f,client?.id)}>Save</button></div>
+  </>);
+}
+
+// ── WAITING LIST PAGE ────────────────────────────
+function WaitingPage({trainers,addToast}){
+  const[list,setList]=useState([]);const[search,setSearch]=useState('');const[modal,setModal]=useState(null);const[schedModal,setSchedModal]=useState(null);
+  const load=async()=>setList(await api(`/waiting${search?`?search=${search}`:''}`));
+  useEffect(()=>{load()},[search]);
+
+  async function save(data,id){
+    try{
+      if(id){await api(`/waiting/${id}`,{method:'PUT',body:data});addToast('Updated','success')}
+      else{await api('/waiting',{method:'POST',body:data});addToast('Added to waiting list','success')}
+      load();setModal(null);
+    }catch(e){addToast(e.message,'error')}
+  }
+  async function del(id){
+    try{await api(`/waiting/${id}`,{method:'DELETE'});addToast('Removed','success');load()}catch(e){addToast(e.message,'error')}
+  }
+  async function schedule(waitId,trainer_id,day,time){
+    try{await api(`/waiting/${waitId}/schedule`,{method:'POST',body:{trainer_id,day_of_week:day,time_slot:time}});
+      addToast('Scheduled from waiting list!','success');load();setSchedModal(null)}catch(e){addToast(e.message,'error')}
+  }
+
+  return(<div>
+    <div className="page-header">
+      <h1 className="page-title">Waiting List</h1>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <div className="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{width:16,height:16,color:'var(--text-muted)'}}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input placeholder="Search waiting list..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <button className="btn btn-primary" onClick={()=>setModal({type:'new'})}>+ Add Entry</button>
+      </div>
+    </div>
+    <div className="table-wrapper"><table><thead><tr>
+      <th>Name</th><th>Phone</th><th>Trainer</th><th>Breed</th><th>Training</th><th>Rate</th><th>Pref Day/Time</th><th>Notes</th><th>Actions</th>
+    </tr></thead><tbody>
+      {list.map(w=><tr key={w.id}>
+        <td style={{fontWeight:500}}>{w.client_name}</td><td>{w.phone||'—'}</td><td>{w.preferred_trainer||'—'}</td>
+        <td>{w.dog_breed||'—'}</td><td>{w.training_type||'—'}</td><td>{w.quoted_amount||'—'}</td>
+        <td>{w.preferred_day?`${w.preferred_day} ${w.preferred_time||''}`.trim():'—'}</td>
+        <td style={{maxWidth:120}}>{w.notes||'—'}</td>
+        <td style={{whiteSpace:'nowrap'}}>
+          <button className="btn btn-sm btn-primary" onClick={()=>setSchedModal(w)} style={{marginRight:4}}>Schedule</button>
+          <button className="btn btn-sm" onClick={()=>setModal({type:'edit',entry:w})} style={{marginRight:4}}>Edit</button>
+          <button className="btn btn-sm btn-danger" onClick={()=>{if(confirm(`Remove ${w.client_name}?`))del(w.id)}}>Del</button>
+        </td>
+      </tr>)}
+      {list.length===0&&<tr><td colSpan={9} style={{textAlign:'center',padding:40,color:'var(--text-muted)'}}>Waiting list is empty</td></tr>}
+    </tbody></table></div>
+
+    {modal&&<div className="modal-overlay" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>{modal.type==='edit'?'Edit Entry':'Add to Waiting List'}</h2>
+        <WaitingForm entry={modal.entry} onSave={save} onClose={()=>setModal(null)}/>
+      </div></div>}
+
+    {schedModal&&<div className="modal-overlay" onClick={()=>setSchedModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>Schedule {schedModal.client_name}</h2>
+        <ScheduleFromWaiting entry={schedModal} trainers={trainers} onSchedule={schedule} onClose={()=>setSchedModal(null)}/>
+      </div></div>}
+  </div>);
+}
+
+function WaitingForm({entry,onSave,onClose}){
+  const d=entry||{};
+  const[f,setF]=useState({client_name:d.client_name||'',contact_method:d.contact_method||'',preferred_trainer:d.preferred_trainer||'',dog_breed:d.dog_breed||'',dog_age:d.dog_age||'',phone:d.phone||'',contact_date:d.contact_date||'',training_type:d.training_type||'',quoted_amount:d.quoted_amount||'',preferred_day:d.preferred_day||'',preferred_time:d.preferred_time||'',notes:d.notes||''});
+  const up=(k,v)=>setF(p=>({...p,[k]:v}));
+  return(<>
+    <div className="form-row">
+      <div className="form-group"><label>Name</label><input value={f.client_name} onChange={e=>up('client_name',e.target.value)} autoFocus/></div>
+      <div className="form-group"><label>Phone</label><input value={f.phone} onChange={e=>up('phone',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Preferred Trainer</label><select value={f.preferred_trainer} onChange={e=>up('preferred_trainer',e.target.value)}><option value="">—</option><option>Cody</option><option>Kate</option><option>Sarah</option></select></div>
+      <div className="form-group"><label>Contact Method</label><input value={f.contact_method} onChange={e=>up('contact_method',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Dog Breed</label><input value={f.dog_breed} onChange={e=>up('dog_breed',e.target.value)}/></div>
+      <div className="form-group"><label>Dog Age</label><input value={f.dog_age} onChange={e=>up('dog_age',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Training Type</label><input value={f.training_type} onChange={e=>up('training_type',e.target.value)}/></div>
+      <div className="form-group"><label>Quoted Amount</label><input value={f.quoted_amount} onChange={e=>up('quoted_amount',e.target.value)}/></div>
+    </div>
+    <div className="form-row">
+      <div className="form-group"><label>Preferred Day</label><input value={f.preferred_day} onChange={e=>up('preferred_day',e.target.value)}/></div>
+      <div className="form-group"><label>Preferred Time</label><input value={f.preferred_time} onChange={e=>up('preferred_time',e.target.value)}/></div>
+    </div>
+    <div className="form-group"><label>Notes</label><textarea value={f.notes} onChange={e=>up('notes',e.target.value)} rows={2}/></div>
+    <div className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button>
+      <button className="btn btn-primary" disabled={!f.client_name.trim()} onClick={()=>onSave(f,entry?.id)}>Save</button></div>
+  </>);
+}
+
+function ScheduleFromWaiting({entry,trainers,onSchedule,onClose}){
+  const[tid,setTid]=useState(trainers.find(t=>t.name===entry.preferred_trainer)?.id||trainers[0]?.id||'');
+  const[day,setDay]=useState(0);const[time,setTime]=useState(9);
+  return(<>
+    <div className="form-group"><label>Trainer</label><select value={tid} onChange={e=>setTid(e.target.value)}>{trainers.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+    <div className="form-row">
+      <div className="form-group"><label>Day</label><select value={day} onChange={e=>setDay(parseInt(e.target.value))}>{DAYS.map((d,i)=><option key={i} value={i}>{d}</option>)}</select></div>
+      <div className="form-group"><label>Time</label><select value={time} onChange={e=>setTime(parseInt(e.target.value))}>{HOURS.map(h=><option key={h} value={h}>{fmt(h)}</option>)}</select></div>
+    </div>
+    <div className="modal-actions"><button className="btn" onClick={onClose}>Cancel</button>
+      <button className="btn btn-primary" onClick={()=>onSchedule(entry.id,tid,day,time)}>Schedule</button></div>
+  </>);
+}
+
+// ── DASHBOARD PAGE ───────────────────────────────
+function DashboardPage(){
+  const[data,setData]=useState(null);
+  useEffect(()=>{api('/dashboard').then(setData)},[]);
+  if(!data)return<div style={{padding:40,textAlign:'center',color:'var(--text-muted)'}}>Loading...</div>;
+  return(<div>
+    <div className="page-header"><h1 className="page-title">Dashboard</h1></div>
+    <div className="stats-grid">
+      <div className="stat-card accent"><div className="stat-label">Total Bookings</div><div className="stat-value">{data.totalBookings}</div></div>
+      <div className="stat-card green"><div className="stat-label">Active Clients</div><div className="stat-value">{data.totalClients}</div></div>
+      <div className="stat-card yellow"><div className="stat-label">Waiting List</div><div className="stat-value">{data.totalWaiting}</div></div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+      <div className="card">
+        <h3 style={{fontFamily:'var(--font-display)',marginBottom:16}}>Bookings by Trainer</h3>
+        {data.bookingCounts.map(t=><div key={t.name} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+          <span style={{fontWeight:500}}>{t.name}</span>
+          <span style={{color:'var(--accent-light)',fontWeight:600}}>{t.count} slots</span>
+        </div>)}
+      </div>
+      <div className="card">
+        <h3 style={{fontFamily:'var(--font-display)',marginBottom:16}}>Availability</h3>
+        {data.availability.map(t=><div key={t.trainer_name} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+          <span style={{fontWeight:500}}>{t.trainer_name}</span>
+          <span className={`badge ${t.available_slots>30?'badge-green':t.available_slots>10?'badge-yellow':'badge-red'}`}>{t.available_slots} open</span>
+        </div>)}
+      </div>
+    </div>
+    <div className="card" style={{marginTop:16}}>
+      <h3 style={{fontFamily:'var(--font-display)',marginBottom:16}}>Recent Activity</h3>
+      {data.recentLogs.length===0?<div style={{color:'var(--text-muted)',padding:20,textAlign:'center'}}>No recent activity</div>:
+        data.recentLogs.map(l=><div key={l.id} className="activity-item">
+          <div className="activity-dot"/>
+          <div><div>{l.details||l.action}</div><div className="activity-time">{new Date(l.created_at).toLocaleString()}{l.performed_by?' · '+l.performed_by:''}</div></div>
+        </div>)}
+    </div>
+  </div>);
+}
+
+// ── IMPORT PAGE ──────────────────────────────────
+function ImportPage({addToast}){
+  const[json,setJson]=useState('');const[type,setType]=useState('clients');
+  async function doImport(){
+    try{
+      const data=JSON.parse(json);
+      const endpoint=type==='clients'?'/import/clients':'/import/waiting';
+      const body=type==='clients'?{clients:data}:{entries:data};
+      const res=await api(endpoint,{method:'POST',body});
+      addToast(`Imported ${res.imported} ${type}`,'success');
+      setJson('');
+    }catch(e){addToast(e.message||'Invalid JSON','error')}
+  }
+  return(<div>
+    <div className="page-header"><h1 className="page-title">Import Data</h1></div>
+    <div className="card">
+      <p style={{color:'var(--text-dim)',marginBottom:16,fontSize:14}}>Paste your data as a JSON array. Each item should have the relevant fields (name, phone, dog_breed, etc.)</p>
+      <div className="form-group"><label>Import Type</label>
+        <select value={type} onChange={e=>setType(e.target.value)}><option value="clients">Clients</option><option value="waiting">Waiting List</option></select>
+      </div>
+      <div className="form-group"><label>JSON Data</label>
+        <textarea value={json} onChange={e=>setJson(e.target.value)} rows={12} placeholder='[{"name":"John","phone":"301-555-1234","dog_breed":"Lab Mix"}]' style={{fontFamily:'monospace',fontSize:12}}/>
+      </div>
+      <button className="btn btn-primary" onClick={doImport} disabled={!json.trim()}>Import</button>
+    </div>
+    <div className="card">
+      <h3 style={{fontFamily:'var(--font-display)',marginBottom:12}}>Expected Format</h3>
+      <p style={{color:'var(--text-dim)',fontSize:13,marginBottom:8}}>Client fields: name, contact_method, preferred_trainer, dog_breed, dog_age, phone, contact_date, training_type, quoted_amount, scheduled_day, scheduled_time, date_started, notes</p>
+      <p style={{color:'var(--text-dim)',fontSize:13}}>Waiting list fields: client_name, contact_method, preferred_trainer, dog_breed, dog_age, phone, contact_date, training_type, quoted_amount, preferred_day, preferred_time, notes</p>
+    </div>
+  </div>);
+}
+
+// ── MAIN APP ─────────────────────────────────────
+function App(){
+  const[page,setPage]=useState('dashboard');
+  const[trainers,setTrainers]=useState([]);
+  const[toasts,setToasts]=useState([]);
+  const[sidebarOpen,setSidebarOpen]=useState(false);
+  const tid=useRef(0);
+
+  useEffect(()=>{api('/trainers').then(setTrainers).catch(()=>{})},[]);
+
+  const addToast=(message,type='info')=>{
+    const id=++tid.current;
+    setToasts(p=>[...p,{id,message,type}]);
+    setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),3500);
+  };
+  const removeToast=(id)=>setToasts(p=>p.filter(t=>t.id!==id));
+
+  const nav=[
+    {id:'dashboard',label:'Dashboard',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>},
+    {id:'schedule',label:'Schedule',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>},
+    {id:'clients',label:'Clients',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>},
+    {id:'waiting',label:'Waiting List',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>},
+    {id:'import',label:'Import Data',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>},
+  ];
+
+  return(<div className="app">
+    <button className="hamburger" onClick={()=>setSidebarOpen(!sidebarOpen)}>☰</button>
+    <div className={`sidebar ${sidebarOpen?'open':''}`}>
+      <div className="sidebar-brand">
+        PawSchedule<span>Dog Training CRM</span>
+      </div>
+      <nav className="sidebar-nav">
+        {nav.map(n=><button key={n.id} className={`nav-item ${page===n.id?'active':''}`}
+          onClick={()=>{setPage(n.id);setSidebarOpen(false)}}>
+          {n.icon}{n.label}
+        </button>)}
+      </nav>
+      <div className="sidebar-footer">v1.0 · PawSchedule</div>
+    </div>
+    <main className="main">
+      {page==='dashboard'&&<DashboardPage/>}
+      {page==='schedule'&&<SchedulePage trainers={trainers} addToast={addToast}/>}
+      {page==='clients'&&<ClientsPage addToast={addToast}/>}
+      {page==='waiting'&&<WaitingPage trainers={trainers} addToast={addToast}/>}
+      {page==='import'&&<ImportPage addToast={addToast}/>}
+    </main>
+    <ToastContainer toasts={toasts} onRemove={removeToast}/>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
